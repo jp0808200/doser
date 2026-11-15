@@ -1,6 +1,6 @@
 // MqttReporter: optional MQTT reporting of status, alerts and statistics.
 //
-// Per acid-dosing-fw-specification.md 3.12 and the Step 9 prompt:
+// Per KHCO3-dosing-fw-specification.md 3.12 and the Step 9 prompt:
 //  - connects only when mqttEnabled AND Wi-Fi STA is connected;
 //  - client id "ESP32C3_XXXX" (last 4 hex MAC characters = AppCore::deviceId);
 //  - auth (username+password) only when both are non-empty;
@@ -32,8 +32,8 @@
 // keeps the same library-task context model. The MqttReporter interface is
 // kept equivalent to what the prompt describes (begin/update, QoS1,
 // retain false, 768-byte buffers, 5 s backoff, one alert per loop).
-#ifndef ACID_DOSE_MQTT_REPORTER_H
-#define ACID_DOSE_MQTT_REPORTER_H
+#ifndef KHCO3_DOSE_MQTT_REPORTER_H
+#define KHCO3_DOSE_MQTT_REPORTER_H
 
 #include <Arduino.h>
 #include "mqtt_client.h"   // esp-mqtt (espressif32 platform)
@@ -126,9 +126,9 @@ private:
     esp_mqtt_client_handle_t mcli_ = nullptr;
     AppCore *app_ = nullptr;      // set in begin(); payloads read through it
 
-    char topicStatus_[48] = "acid_doser/status";
-    char topicAlert_[48]  = "acid_doser/alert";
-    char topicStats_[48]  = "acid_doser/stats";
+    char topicStatus_[48] = "KHCO3_doser/status";
+    char topicAlert_[48]  = "KHCO3_doser/alert";
+    char topicStats_[48]  = "KHCO3_doser/stats";
 
     bool running_ = false;        // enabled && STA connected (want active)
     bool started_ = false;        // esp-mqtt client started
@@ -150,4 +150,4 @@ private:
     uint32_t lastFailLogMs_ = 0;
 };
 
-#endif /* ACID_DOSE_MQTT_REPORTER_H */
+#endif /* KHCO3_DOSE_MQTT_REPORTER_H */

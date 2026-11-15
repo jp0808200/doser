@@ -394,9 +394,9 @@ bool ConfigStore::readStatsNs() {
         found = true;
     }
 
-    f = optF32(h, "totAcidMl");
+    f = optF32(h, "totKHCO3Ml");
     if (f && *f >= 0.0f && isfinite(*f)) {
-        stats_.totalAcidMilliliters = *f;
+        stats_.totalKHCO3Milliliters = *f;
         found = true;
     }
 
@@ -408,7 +408,7 @@ bool ConfigStore::readStatsNs() {
 
     f = optF32(h, "lastDoseAM");
     if (f && *f >= 0.0f && isfinite(*f)) {
-        stats_.lastDoseAcidMilliliters = *f;
+        stats_.lastDoseKHCO3Milliliters = *f;
         found = true;
     }
 
@@ -714,21 +714,21 @@ bool ConfigStore::addTotalWaterLiters(float liters) {
     return true;
 }
 
-bool ConfigStore::addTotalAcidMilliliters(float ml) {
+bool ConfigStore::addTotalKHCO3Milliliters(float ml) {
     if (!floatInRange(ml, 0.0f, 1e9f)) {
         return false;
     }
-    stats_.totalAcidMilliliters += ml;
+    stats_.totalKHCO3Milliliters += ml;
     statsDirty_ = true;
     return true;
 }
 
-bool ConfigStore::setLastDose(float waterLiters, float acidMilliliters) {
-    if (!floatInRange(waterLiters, 0.0f, 1e9f) || !floatInRange(acidMilliliters, 0.0f, 1e9f)) {
+bool ConfigStore::setLastDose(float waterLiters, float KHCO3Milliliters) {
+    if (!floatInRange(waterLiters, 0.0f, 1e9f) || !floatInRange(KHCO3Milliliters, 0.0f, 1e9f)) {
         return false;
     }
     stats_.lastDoseWaterLiters = waterLiters;
-    stats_.lastDoseAcidMilliliters = acidMilliliters;
+    stats_.lastDoseKHCO3Milliliters = KHCO3Milliliters;
     stats_.lastDoseBootMs = static_cast<uint32_t>(millis());
     statsDirty_ = true;
     return true;
@@ -793,9 +793,9 @@ esp_err_t ConfigStore::fillStatsNs(nvs_handle_t h, const ConfigStore *self) {
     const StatsData &s = self->stats_;
     NVS_TRY(nvs_set_u32(h, "totalDoses", s.totalDoses));
     NVS_TRY(setF32(h, "totWaterL", s.totalWaterLiters));
-    NVS_TRY(setF32(h, "totAcidMl", s.totalAcidMilliliters));
+    NVS_TRY(setF32(h, "totKHCO3Ml", s.totalKHCO3Milliliters));
     NVS_TRY(setF32(h, "lastDoseWL", s.lastDoseWaterLiters));
-    NVS_TRY(setF32(h, "lastDoseAM", s.lastDoseAcidMilliliters));
+    NVS_TRY(setF32(h, "lastDoseAM", s.lastDoseKHCO3Milliliters));
     NVS_TRY(nvs_set_u32(h, "lastDoseBootMs", s.lastDoseBootMs));
     NVS_TRY(nvs_set_u32(h, "lastDoseEpoch", s.lastDoseEpoch));
     return ESP_OK;

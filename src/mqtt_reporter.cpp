@@ -367,7 +367,7 @@ bool MqttReporter::publishStatusNow(uint32_t nowMs) {
         app.isFatalFaultActive() ? "true" : "false",
         (double)fs.waterMlSinceDose,
         (unsigned long)st.totalDoses,
-        (double)st.lastDoseAcidMilliliters,
+        (double)st.lastDoseKHCO3Milliliters,
         (double)cfg.pulsesPerLiter,
         (double)cfg.pumpMlPerStep,
         (double)cfg.doseFactorMlPerLiter,
@@ -397,17 +397,17 @@ bool MqttReporter::publishStatsNow(uint32_t nowMs) {
     const int r = snprintf(buf, sizeof(buf),
         "{\"total_doses\":%lu,"
         "\"total_water_ml\":%.0f,"
-        "\"total_acid_ml\":%.1f,"
+        "\"total_KHCO3_ml\":%.1f,"
         "\"last_dose_water_ml\":%.0f,"
-        "\"last_dose_acid_ml\":%.1f,"
+        "\"last_dose_KHCO3_ml\":%.1f,"
         "\"motor_speed_hz\":%lu,"
         "\"boot_count\":%lu,"
         "\"watchdog_reset_count\":%lu}",
         (unsigned long)st.totalDoses,
         (double)(st.totalWaterLiters * 1000.0f),
-        (double)st.totalAcidMilliliters,
+        (double)st.totalKHCO3Milliliters,
         (double)(st.lastDoseWaterLiters * 1000.0f),
-        (double)st.lastDoseAcidMilliliters,
+        (double)st.lastDoseKHCO3Milliliters,
         (unsigned long)cfg.motorSpeedHz,
         (unsigned long)bi.bootCount,
         (unsigned long)bi.watchdogResetCount);

@@ -1,6 +1,6 @@
-// ClockManager: system clock ownership for the acid-dosing firmware.
+// ClockManager: system clock ownership for the KHCO3-dosing firmware.
 //
-// Per acid-dosing-fw-specification.md 3.7 (scheduler uses localtime_r and a
+// Per KHCO3-dosing-fw-specification.md 3.7 (scheduler uses localtime_r and a
 // timezone offset), 3.2 (ntpEnabled / ntpServer / timezoneOffsetMinutes
 // configuration fields) and the Step 5 prompt requirement 4 (time handling):
 //
@@ -18,8 +18,8 @@
 //    clock is unknown.
 //
 // All methods are non-blocking and must be called from the main loop only.
-#ifndef ACID_DOSE_CLOCK_MANAGER_H
-#define ACID_DOSE_CLOCK_MANAGER_H
+#ifndef KHCO3_DOSE_CLOCK_MANAGER_H
+#define KHCO3_DOSE_CLOCK_MANAGER_H
 
 #include <Arduino.h>
 
@@ -81,4 +81,4 @@ private:
     uint32_t lastLogMs_ = 0;
 };
 
-#endif /* ACID_DOSE_CLOCK_MANAGER_H */
+#endif /* KHCO3_DOSE_CLOCK_MANAGER_H */

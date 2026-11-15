@@ -186,7 +186,7 @@ void WifiController::startSta(const char *ssid, const char *pass) {
     backoffStep_ = 0;
     WiFi.disconnect();
     WiFi.mode(WIFI_STA);
-    WiFi.setHostname("acid-doser");   // stable mDNS-friendly name
+    WiFi.setHostname("KHCO3-doser");   // stable mDNS-friendly name
     WiFi.setSleep(true);              // save power on an idle dosing unit
     WiFi.begin(staSsid_, staPass_);   // non-blocking core rejoin
 }
@@ -198,8 +198,8 @@ void WifiController::startAp(bool keepSta) {
     }
     uint8_t mac[6] = {0};
     esp_efuse_mac_get_default(mac);
-    // spec 3.10: SSID prefix "AcidDoser-" + last 4 hex chars of the MAC.
-    snprintf(apSsid_, sizeof(apSsid_), "AcidDoser-%02X%02X", mac[4], mac[5]);
+    // spec 3.10: SSID prefix "KHCO3Doser-" + last 4 hex chars of the MAC.
+    snprintf(apSsid_, sizeof(apSsid_), "KHCO3Doser-%02X%02X", mac[4], mac[5]);
 
     if (keepSta) {
         // Field recovery: add the AP beside the existing STA radio state.

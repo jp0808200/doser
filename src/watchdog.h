@@ -1,6 +1,6 @@
 // Watchdog helper: ESP32 task watchdog protecting the Arduino loopTask
 // (the only application thread).
-// Per acid-dosing-fw-specification.md 3.13 (watchdog feed, loop cycle time
+// Per KHCO3-dosing-fw-specification.md 3.13 (watchdog feed, loop cycle time
 // threshold) and the Step 4 prompt requirement 9.
 //
 // - Timeout: 5000 ms (Step 4 requirement 9).
@@ -9,8 +9,8 @@
 //   swallowed rather than treated as a failure.
 // - Feed is called from AppCore once per main loop.
 // - No tasks are created; the task watchdog is an SoC feature.
-#ifndef ACID_DOSE_WATCHDOG_H
-#define ACID_DOSE_WATCHDOG_H
+#ifndef KHCO3_DOSE_WATCHDOG_H
+#define KHCO3_DOSE_WATCHDOG_H
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -41,4 +41,4 @@ public:
     }
 };
 
-#endif /* ACID_DOSE_WATCHDOG_H */
+#endif /* KHCO3_DOSE_WATCHDOG_H */

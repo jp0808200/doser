@@ -1,5 +1,5 @@
 // StepperEngine - DRV8825 STEP/DIR/ENABLE control with linear ramp.
-// Per acid-dosing-fw-specification.md 3.6, 4.4, 4.5 and the Step 3 prompt.
+// Per KHCO3-dosing-fw-specification.md 3.6, 4.4, 4.5 and the Step 3 prompt.
 
 #include "stepper_engine.h"
 

@@ -1,7 +1,7 @@
 // Core enums, log event IDs, and persistent data structures.
-// Per acid-dosing-fw-specification.md sections 3.3 and 4.
-#ifndef ACID_DOSE_TYPES_H
-#define ACID_DOSE_TYPES_H
+// Per KHCO3-dosing-fw-specification.md sections 3.3 and 4.
+#ifndef KHCO3_DOSE_TYPES_H
+#define KHCO3_DOSE_TYPES_H
 
 #include <stdint.h>
 
@@ -49,7 +49,7 @@ enum class FaultCode : uint16_t {
     NONE = 0,
     TANK_EMPTY = 1,
     DRIVER_FAULT = 2,
-    LINE_NO_ACID = 3,
+    LINE_NO_KHCO3 = 3,
     LINE_NOT_EMPTY = 4,
     DOSE_TIMEOUT = 5,
     FLOW_NO_CAL = 6,
@@ -72,7 +72,7 @@ enum class AlertSeverity : uint8_t {
 #ifdef EXTERNAL
 #pragma push_macro("EXTERNAL")
 #undef EXTERNAL
-#define ACID_DOSE_TYPES_KEEP_EXTERNAL
+#define KHCO3_DOSE_TYPES_KEEP_EXTERNAL
 #endif
 
 enum class ResetCause : uint8_t {
@@ -87,9 +87,9 @@ enum class ResetCause : uint8_t {
     BROWNOUT = 8
 };
 
-#ifdef ACID_DOSE_TYPES_KEEP_EXTERNAL
+#ifdef KHCO3_DOSE_TYPES_KEEP_EXTERNAL
 #pragma pop_macro("EXTERNAL")
-#undef ACID_DOSE_TYPES_KEEP_EXTERNAL
+#undef KHCO3_DOSE_TYPES_KEEP_EXTERNAL
 #endif
 
 struct ScheduleSlot {
@@ -132,9 +132,9 @@ struct AppConfig {
 struct StatsData {
     uint32_t totalDoses;
     float totalWaterLiters;
-    float totalAcidMilliliters;
+    float totalKHCO3Milliliters;
     float lastDoseWaterLiters;
-    float lastDoseAcidMilliliters;
+    float lastDoseKHCO3Milliliters;
     uint32_t lastDoseBootMs;
     uint32_t lastDoseEpoch;
 };
@@ -154,4 +154,4 @@ struct BootInfo {
 
 #endif /* __cplusplus */
 
-#endif /* ACID_DOSE_TYPES_H */
+#endif /* KHCO3_DOSE_TYPES_H */

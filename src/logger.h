@@ -1,7 +1,7 @@
 // Logger / diagnostics circular buffer (4096 bytes, 64 x 64-byte entries).
-// Per acid-dosing-fw-specification.md 3.3 and the Step 1 prompt.
-#ifndef ACID_DOSE_LOGGER_H
-#define ACID_DOSE_LOGGER_H
+// Per KHCO3-dosing-fw-specification.md 3.3 and the Step 1 prompt.
+#ifndef KHCO3_DOSE_LOGGER_H
+#define KHCO3_DOSE_LOGGER_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -49,4 +49,4 @@ void tick(uint32_t nowMs);
 
 } // namespace Logger
 
-#endif /* ACID_DOSE_LOGGER_H */
+#endif /* KHCO3_DOSE_LOGGER_H */

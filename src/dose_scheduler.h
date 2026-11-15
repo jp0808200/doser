@@ -1,6 +1,6 @@
 // DoseScheduler: up to four daily (HH:MM) dosing time slots.
 //
-// Per acid-dosing-fw-specification.md 3.7 (schedule rules, API, internal
+// Per KHCO3-dosing-fw-specification.md 3.7 (schedule rules, API, internal
 // constraints) and the Step 5 prompt requirements 1, 3, 5 and 6.
 //
 // Rules implemented:
@@ -22,8 +22,8 @@
 // The scheduler performs NO motor control and NO allocation; it only raises
 // a single pending-request flag consumed by the DosingController in the
 // same main-loop pass (spec 4.8: "Scheduler -> DosingController").
-#ifndef ACID_DOSE_DOSE_SCHEDULER_H
-#define ACID_DOSE_DOSE_SCHEDULER_H
+#ifndef KHCO3_DOSE_DOSE_SCHEDULER_H
+#define KHCO3_DOSE_DOSE_SCHEDULER_H
 
 #include <Arduino.h>
 
@@ -93,4 +93,4 @@ private:
     volatile uint8_t requestSlot_ = SCHED_NO_REQUEST;
 };
 
-#endif /* ACID_DOSE_DOSE_SCHEDULER_H */
+#endif /* KHCO3_DOSE_DOSE_SCHEDULER_H */

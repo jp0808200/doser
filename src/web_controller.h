@@ -1,7 +1,7 @@
 // WebController: async web server, captive-portal pages, HTTP API and the
 // configuration-update bridge to the main loop (Step 8).
 //
-// Per acid-dosing-fw-specification.md 3.11 and the Step 8 prompt:
+// Per KHCO3-dosing-fw-specification.md 3.11 and the Step 8 prompt:
 //  - transport: the existing public ESPAsyncWebServer library (AsyncTCP
 //    socket servicing is a library context, spec 2.2 - no application
 //    FreeRTOS tasks are created by this component);
@@ -25,8 +25,8 @@
 // The /api/state response carries the spec 3.11 required fields plus a
 // few extra keys (ssid, schedule, flow/pump calibration progress) that
 // the local UI uses to pre-fill forms.
-#ifndef ACID_DOSE_WEB_CONTROLLER_H
-#define ACID_DOSE_WEB_CONTROLLER_H
+#ifndef KHCO3_DOSE_WEB_CONTROLLER_H
+#define KHCO3_DOSE_WEB_CONTROLLER_H
 
 #include <Arduino.h>
 
@@ -106,4 +106,4 @@ public:
 
 extern WebController *sWebSelf; // single instance (set in begin())
 
-#endif /* ACID_DOSE_WEB_CONTROLLER_H */
+#endif /* KHCO3_DOSE_WEB_CONTROLLER_H */

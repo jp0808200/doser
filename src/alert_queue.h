@@ -1,6 +1,6 @@
 // Alert queue: bounded, thread-safe FIFO of safety/alert records for later
 // MQTT (Step 9) and web (Step 8) reporting.
-// Per acid-dosing-fw-specification.md 3.12 (Alert Queue), 4.5 (gAlertMux)
+// Per KHCO3-dosing-fw-specification.md 3.12 (Alert Queue), 4.5 (gAlertMux)
 // and the Step 4 prompt requirement 7.
 //
 // - Fixed capacity of ALERT_QUEUE_SIZE (8) entries, no dynamic allocation.
@@ -8,8 +8,8 @@
 // - When full, a push overwrites the OLDEST entry and increments a
 //   dropped-alert counter (specification 3.12).
 // - Failed alert messages remain queued until consumed by the reporter.
-#ifndef ACID_DOSE_ALERT_QUEUE_H
-#define ACID_DOSE_ALERT_QUEUE_H
+#ifndef KHCO3_DOSE_ALERT_QUEUE_H
+#define KHCO3_DOSE_ALERT_QUEUE_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -69,4 +69,4 @@ AlertQueue &queue();
 
 } // namespace Alerts
 
-#endif /* ACID_DOSE_ALERT_QUEUE_H */
+#endif /* KHCO3_DOSE_ALERT_QUEUE_H */

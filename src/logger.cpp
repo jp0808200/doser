@@ -1,7 +1,6 @@
 #include "logger.h"
 
 #include <Arduino.h>
-#include <ArduinoJson.h>
 #include <esp_system.h>
 #include <string.h>
 
@@ -88,33 +87,75 @@ void error(const char *message) {
     event(static_cast<EventId>(LOGGER_EVENT_ERROR), message);
 }
 
+// Builds the /debug/log JSON by hand so the response is ALWAYS a fully
+// closed array, even when the caller's buffer is too small for every entry.
+// (ArduinoJson's limited serializeJson(doc, buf, size) silently truncates
+// mid-object when the content exceeds `size`, which was producing invalid
+// JSON on the 2048-byte response limit. Emitting entries one at a time and
+// always writing the closing ']' keeps the output valid while dropping the
+// oldest entries from this slice when space runs out.)
 bool serializeRecentJson(char *buffer, size_t bufferSize, uint8_t maxEntries,
                          uint32_t epochSeconds) {
-    if (buffer == nullptr || bufferSize == 0) {
+    if (buffer == nullptr || bufferSize < 3) { // at least "[]" + NUL
         return false;
     }
 
-    JsonDocument doc;
-    JsonArray arr = doc.to<JsonArray>();
+    size_t off = 0;
+    bool first = true;
 
-    uint16_t n = (maxEntries > s_entryCount) ? s_entryCount : maxEntries;
+    const uint16_t n = (maxEntries > s_entryCount) ? s_entryCount : maxEntries;
     const uint16_t base = static_cast<uint16_t>(
         (s_head + constants::LOG_MAX_ENTRIES - n) & (constants::LOG_MAX_ENTRIES - 1));
 
     for (uint16_t i = 0; i < n; i++) {
         const LogEntry &e = s_buffer[(base + i) & (constants::LOG_MAX_ENTRIES - 1)];
-        JsonObject o = arr.add<JsonObject>();
-        o["ts_boot_ms"] = e.tsMs;
-        o["event_id"] = e.eventId;
-        o["message"] = e.message;
+
+        // Assemble one object in a fixed temp buffer (worst-case ~190 bytes:
+        // longest numeric fields + fully-escaped 54-char message). Bounded
+        // and small enough to keep on the stack; no heap.
+        char entry[224];
+        size_t o = 0;
+        o += (size_t)snprintf(entry + o, sizeof(entry) - o,
+                              "{\"ts_boot_ms\":%lu,\"event_id\":%u,\"message\":\"",
+                              (unsigned long)e.tsMs, (unsigned)e.eventId);
+        for (size_t k = 0; e.message[k] != '\0' && o + 3 < sizeof(entry); k++) {
+            const char c = e.message[k];
+            if (c == '"' || c == '\\') {
+                entry[o++] = '\\';
+                entry[o++] = c;
+            } else if ((unsigned char)c < 0x20) {
+                continue; // drop control characters
+            } else {
+                entry[o++] = c;
+            }
+        }
+        o += (size_t)snprintf(entry + o, sizeof(entry) - o, "\"");
         // Step 10 req. 5: include the epoch in seconds when the time is known.
         if (epochSeconds != 0) {
-            o["epoch"] = epochSeconds;
+            o += (size_t)snprintf(entry + o, sizeof(entry) - o, "\",\"epoch\":%lu",
+                                  (unsigned long)epochSeconds);
         }
+        entry[o++] = '}';
+        entry[o] = '\0';
+        const size_t entryLen = o;
+
+        // Only emit the entry if it (plus the separator and final ']') still
+        // fits; otherwise stop so the output stays a valid, closed array.
+        const size_t need = entryLen + (first ? 0 : 1) + 1; // + final ']'
+        if (off + need >= bufferSize) {
+            break;
+        }
+        if (!first) {
+            buffer[off++] = ',';
+        }
+        memcpy(buffer + off, entry, entryLen);
+        off += entryLen;
+        first = false;
     }
 
-    const size_t len = serializeJson(doc, buffer, bufferSize);
-    return len > 0;
+    buffer[off++] = ']';
+    buffer[off] = '\0';
+    return true;
 }
 
 ResetCause getResetCause() {

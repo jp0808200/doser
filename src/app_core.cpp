@@ -58,7 +58,7 @@ bool AppCore::setup() {
     }
 
     const AppConfig &cfg = configStore_.getAppConfig();
-    Serial.printf("=== Acid-Dosing Unit FW (ESP32-C3, Step 10 final) ===\n");
+    Serial.printf("=== KHCO3-Dosing Unit FW (ESP32-C3, Step 10 final) ===\n");
     Serial.printf("motorSpeedHz         : %lu (range %lu..%lu)\n",
                   (unsigned long)cfg.motorSpeedHz,
                   (unsigned long)constants::MIN_MOTOR_SPEED_HZ,
@@ -800,12 +800,12 @@ void AppCore::handleTestCommand(const char *line) {
     if (strncmp(line, "stats", 5) == 0) {
         const StatsData &st = configStore_.getStatsData();
         const BootInfo &bi = configStore_.getBootInfo();
-        Serial.printf("stats: doses=%lu water_total=%.1f ml acid_total=%.1f ml "
+        Serial.printf("stats: doses=%lu water_total=%.1f ml KHCO3_total=%.1f ml "
                       "last_dose=%.2f ml (water %.1f ml)\n",
                       (unsigned long)st.totalDoses,
                       (double)(st.totalWaterLiters * 1000.0f),
-                      (double)st.totalAcidMilliliters,
-                      (double)st.lastDoseAcidMilliliters,
+                      (double)st.totalKHCO3Milliliters,
+                      (double)st.lastDoseKHCO3Milliliters,
                       (double)(st.lastDoseWaterLiters * 1000.0f));
         Serial.printf("boot: count=%lu wdt_resets=%lu wdt_streak=%lu last_cause=%lu\n",
                       (unsigned long)bi.bootCount,

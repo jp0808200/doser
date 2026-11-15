@@ -6,11 +6,11 @@
 // + WifiController/WebController (Step 8: Wi-Fi, captive portal, web UI,
 //   HTTP API and the config-update queue bridge), flow status exposure,
 // fatal-fault safe stop and ERROR state, and main-loop cycle-time /
-// watchdog monitoring (acid-dosing-fw-specification.md 3.13 and Step
+// watchdog monitoring (KHCO3-dosing-fw-specification.md 3.13 and Step
 // 4/5/8 prompts). The only application context is the Arduino loopTask;
 // no tasks are created.
-#ifndef ACID_DOSE_APP_CORE_H
-#define ACID_DOSE_APP_CORE_H
+#ifndef KHCO3_DOSE_APP_CORE_H
+#define KHCO3_DOSE_APP_CORE_H
 
 #include <Arduino.h>
 
@@ -174,4 +174,4 @@ private:
     bool ledOn_ = false;
 };
 
-#endif /* ACID_DOSE_APP_CORE_H */
+#endif /* KHCO3_DOSE_APP_CORE_H */

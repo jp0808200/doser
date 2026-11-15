@@ -1,19 +1,19 @@
 // WifiController: AP/STA management, captive portal DNS redirect and
 // non-blocking STA reconnect with exponential backoff.
 //
-// Per acid-dosing-fw-specification.md 3.10 and the Step 8 prompt:
+// Per KHCO3-dosing-fw-specification.md 3.10 and the Step 8 prompt:
 //  - if a saved Wi-Fi SSID exists, connect as STA (non-blocking
 //    WiFi.status() polling from the main loop; the Wi-Fi library event
 //    callbacks only set flags, per spec 3.10 internal constraints);
-//  - if no SSID is saved, start an open AP "AcidDoser-XXXX" (XXXX = last
+//  - if no SSID is saved, start an open AP "KHCO3Doser-XXXX" (XXXX = last
 //    4 hex characters of the MAC) at 192.168.4.1, with the core DNSServer
 //    captive-portal redirect (any unknown host is answered with the AP IP
 //    and the HTTP 307 redirect path, so phones/browsers land on the web UI);
 //  - STA reconnect backoff: 1000, 2000, 5000, 10000, 30000 ms;
 //  - no application tasks are created anywhere; the only non-loop contexts
 //    involved are the Wi-Fi stack library contexts (spec 2.2).
-#ifndef ACID_DOSE_WIFI_CONTROLLER_H
-#define ACID_DOSE_WIFI_CONTROLLER_H
+#ifndef KHCO3_DOSE_WIFI_CONTROLLER_H
+#define KHCO3_DOSE_WIFI_CONTROLLER_H
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -42,7 +42,7 @@ public:
     bool isApMode() const { return apMode_; }
     bool isStaConnected() const { return staConnected_; }
 
-    // AP SSID ("AcidDoser-XXXX", NUL-terminated), empty in STA mode.
+    // AP SSID ("KHCO3Doser-XXXX", NUL-terminated), empty in STA mode.
     const char *getApSsid() const { return apSsid_; }
     // Saved STA SSID (empty in AP mode) and current IP ("" when not up).
     const char *getStaSsid() const { return staSsid_; }
@@ -105,4 +105,4 @@ private:
     volatile bool evStaDisconnected_ = false;
 };
 
-#endif /* ACID_DOSE_WIFI_CONTROLLER_H */
+#endif /* KHCO3_DOSE_WIFI_CONTROLLER_H */

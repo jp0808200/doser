@@ -1,7 +1,7 @@
 // Fixed hardware pin map.
-// Do not change: the hardware is fixed per acid-dosing-fw-specification.md 3.1.
-#ifndef ACID_DOSE_PINS_H
-#define ACID_DOSE_PINS_H
+// Do not change: the hardware is fixed per KHCO3-dosing-fw-specification.md 3.1.
+#ifndef KHCO3_DOSE_PINS_H
+#define KHCO3_DOSE_PINS_H
 
 #include <stdint.h>
 
@@ -9,7 +9,7 @@ constexpr uint8_t PIN_STEP          = 0;
 constexpr uint8_t PIN_DIR           = 1;
 constexpr uint8_t PIN_ENABLE        = 3;
 constexpr uint8_t PIN_FLOW_PULSE    = 4;
-constexpr uint8_t PIN_ACID_LINE_DET = 5;
+constexpr uint8_t PIN_KHCO3_LINE_DET = 5;
 constexpr uint8_t PIN_TANK_LEVEL    = 6;
 constexpr uint8_t PIN_DRV_FAULT     = 7;
 constexpr uint8_t PIN_STATUS_LED    = 10;
@@ -21,4 +21,4 @@ constexpr uint8_t UNUSED_RESERVED_9  = 9;
 constexpr uint8_t UNUSED_RESERVED_20 = 20;
 constexpr uint8_t UNUSED_RESERVED_21 = 21;
 
-#endif /* ACID_DOSE_PINS_H */
+#endif /* KHCO3_DOSE_PINS_H */

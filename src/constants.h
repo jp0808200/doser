@@ -1,7 +1,7 @@
 // Stable NVS namespaces, default values, and limits.
-// Per acid-dosing-fw-specification.md sections 3.2, 3.3, and the Step 1 prompt.
-#ifndef ACID_DOSE_CONSTANTS_H
-#define ACID_DOSE_CONSTANTS_H
+// Per KHCO3-dosing-fw-specification.md sections 3.2, 3.3, and the Step 1 prompt.
+#ifndef KHCO3_DOSE_CONSTANTS_H
+#define KHCO3_DOSE_CONSTANTS_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -27,7 +27,7 @@ constexpr uint32_t RAMP_START_HZ          = 100;
 constexpr uint32_t RAMP_MS                = 100;
 constexpr uint32_t STEP_PULSE_US          = 2;
 // Maximum prime/purge run times (ms); timeouts are evaluated in the main loop.
-constexpr uint32_t MAX_FORWARD_PRIME_MS   = 30000;
+constexpr uint32_t MAX_FORWARD_PRIME_MS   = 60000;
 constexpr uint32_t MAX_PURGE_MS           = 30000;
 
 // Calibration defaults and validity ranges.
@@ -41,7 +41,7 @@ constexpr uint32_t FLOW_MIN_PULSE_INTERVAL_US = 50;
 constexpr float MAX_FLOW_CAL_VOLUME_LITER     = 1000.0f;
 
 // Dose clamping (specification 3.8 required constants): a dose caps at this
-// acid volume and this step count.
+// KHCO3 volume and this step count.
 constexpr float MAX_DOSE_ML                  = 200.0f;
 constexpr uint32_t MAX_DOSE_STEPS            = 100000;
 
@@ -70,7 +70,7 @@ constexpr char DEFAULT_MQTT_HOST[]     = "";
 constexpr uint16_t DEFAULT_MQTT_PORT   = 1883;
 constexpr char DEFAULT_MQTT_USER[]     = "";
 constexpr char DEFAULT_MQTT_PASS[]     = "";
-constexpr char DEFAULT_BASE_TOPIC[]    = "acid_doser";
+constexpr char DEFAULT_BASE_TOPIC[]    = "KHCO3_doser";
 constexpr char DEFAULT_WIFI_SSID[]     = "";
 constexpr char DEFAULT_WIFI_PASS[]     = "";
 constexpr char DEFAULT_WEB_USER[]      = "admin";
@@ -152,4 +152,4 @@ constexpr uint32_t LOOP_AVG_WINDOW_MS   = 1000;   // rolling loop-time average w
 } // namespace constants
 #endif
 
-#endif /* ACID_DOSE_CONSTANTS_H */
+#endif /* KHCO3_DOSE_CONSTANTS_H */

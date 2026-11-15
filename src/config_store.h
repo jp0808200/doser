@@ -1,8 +1,8 @@
 // ConfigStore / NVS manager.
-// Per acid-dosing-fw-specification.md 3.2 and the Step 1 prompt.
+// Per KHCO3-dosing-fw-specification.md 3.2 and the Step 1 prompt.
 // All NVS access happens from the Arduino loopTask context (never ISR).
-#ifndef ACID_DOSE_CONFIG_STORE_H
-#define ACID_DOSE_CONFIG_STORE_H
+#ifndef KHCO3_DOSE_CONFIG_STORE_H
+#define KHCO3_DOSE_CONFIG_STORE_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -57,8 +57,8 @@ public:
 
     bool incrementTotalDoses();
     bool addTotalWaterLiters(float liters);
-    bool addTotalAcidMilliliters(float ml);
-    bool setLastDose(float waterLiters, float acidMilliliters);
+    bool addTotalKHCO3Milliliters(float ml);
+    bool setLastDose(float waterLiters, float KHCO3Milliliters);
 
     // Boot bookkeeping.
     bool saveBootInfo(uint32_t watchdogResetCount);
@@ -100,4 +100,4 @@ private:
     uint32_t lastConfigRetryMs_ = 0;
 };
 
-#endif /* ACID_DOSE_CONFIG_STORE_H */
+#endif /* KHCO3_DOSE_CONFIG_STORE_H */

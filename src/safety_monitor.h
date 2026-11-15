@@ -1,13 +1,13 @@
-// SafetyMonitor: tank level, acid line detector and DRV8825 fault polling
+// SafetyMonitor: tank level, KHCO3 line detector and DRV8825 fault polling
 // with debounced output flags and fault/warning alert generation.
 //
-// Per acid-dosing-fw-specification.md 3.5 (safety monitor: polling rules,
+// Per KHCO3-dosing-fw-specification.md 3.5 (safety monitor: polling rules,
 // input interpretation, fatal-fault rules, behaviour), 4.4/4.5 (shared
 // flags and critical sections), the Step 4 prompt and the alert queue
 // requirements (3.12).
 //
 // Input interpretation (specification 3.5 behaviour / Step 4 requirement 4):
-//   ACID_LINE_DET high -> acid liquid present in the line
+//   KHCO3_LINE_DET high -> KHCO3 liquid present in the line
 //   TANK_LEVEL    high -> tank empty (WARNING only; dosing is unaffected)
 //   DRV_FAULT     low  -> DRV8825 fault asserted (FATAL)
 //
@@ -21,8 +21,8 @@
 // alert into the alert queue; the immediate motor disable (safe stop) is
 // applied by AppCore via Hal in the same loop iteration (Step 4 req. 10),
 // which then enters the ERROR state without resetting the system.
-#ifndef ACID_DOSE_SAFETY_MONITOR_H
-#define ACID_DOSE_SAFETY_MONITOR_H
+#ifndef KHCO3_DOSE_SAFETY_MONITOR_H
+#define KHCO3_DOSE_SAFETY_MONITOR_H
 
 #include <cstdint>
 
@@ -58,7 +58,7 @@ public:
     // a WARNING condition and does NOT count as fatal.
     bool isFatalFaultActive() const;
 
-    // True when a non-fatal warning (line no acid / line not empty) is
+    // True when a non-fatal warning (line no KHCO3 / line not empty) is
     // currently latched and not yet acknowledged/cleared.
     bool isWarningActive() const { return warningActive_; }
 
@@ -138,4 +138,4 @@ private:
 #endif
 };
 
-#endif /* ACID_DOSE_SAFETY_MONITOR_H */
+#endif /* KHCO3_DOSE_SAFETY_MONITOR_H */

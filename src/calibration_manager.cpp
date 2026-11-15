@@ -1,5 +1,5 @@
 // CalibrationManager implementation (Step 7).
-// Flow/pump calibration per acid-dosing-fw-specification.md 3.9 procedures,
+// Flow/pump calibration per KHCO3-dosing-fw-specification.md 3.9 procedures,
 // event IDs from types.h (EVENT_FLOW_CAL_START/SAVED,
 // EVENT_PUMP_CAL_START/SAVED, EVENT_LINE_DETECTED/Lost/PURGE_COMPLETE,
 // FaultCode::CAL_INVALID_INPUT), alert queue usage per 3.12/4.8.
@@ -174,7 +174,7 @@ bool CalibrationManager::startPumpCalibration() {
         return false;
     }
 
-    // Step 3: run forward until the acid line detector is present. The
+    // Step 3: run forward until the KHCO3 line detector is present. The
     // PUMP_PRIMING pass in update() promotes to PUMP_METERING immediately
     // when the line is already present.
     purgeAbortsAfter_ = false;
@@ -253,7 +253,7 @@ void CalibrationManager::cancelPumpCalibration() {
     }
     if (safety_ != nullptr && safety_->isLinePresent()
         && engine_ != nullptr && !engine_->isBusy()) {
-        // Line contains acid: purge it before finishing the cancel.
+        // Line contains KHCO3: purge it before finishing the cancel.
         purgeAbortsAfter_ = true;
         subState_ = (uint8_t)SubState::PUMP_PURGING;
         engine_->startReversePurge(constants::MAX_PURGE_MS);
@@ -318,7 +318,7 @@ void CalibrationManager::update(uint32_t nowMs) {
                 return;
             }
             if (safety_->isLinePresent()) {
-                // Acid reached the line: the exact 1600-step metered run.
+                // KHCO3 reached the line: the exact 1600-step metered run.
                 pumpStepsDelivered_ = 0;
                 subState_ = (uint8_t)SubState::PUMP_METERING;
                 engine_->startForwardMeter(constants::PUMP_CAL_STEPS);
@@ -328,11 +328,11 @@ void CalibrationManager::update(uint32_t nowMs) {
                 break;
             }
             if (engine_->isPrimeTimedOut()) {
-                // No acid in the line: warn, reverse purge for safety, then
+                // No KHCO3 in the line: warn, reverse purge for safety, then
                 // abort (discard) the calibration (spec 3.9 failure handling).
-                Logger::warning("pump calibration prime timeout (LINE_NO_ACID)");
-                Alerts::queue().push(AlertSeverity::WARNING, FaultCode::LINE_NO_ACID,
-                                    "pump calibration: no acid detected in line",
+                Logger::warning("pump calibration prime timeout (LINE_NO_KHCO3)");
+                Alerts::queue().push(AlertSeverity::WARNING, FaultCode::LINE_NO_KHCO3,
+                                    "pump calibration: no KHCO3 detected in line",
                                     millis());
                 Serial.println("cal pump           : PRIME TIMEOUT, purging line, aborting");
                 engine_->stopNow();

@@ -100,12 +100,12 @@ void SafetyMonitor::onLineConfirmed(bool present) {
     // the alert queue / MQTT (AI review M1).
     if (present) {
         // Liquid present in the line -> state change for log/UI only.
-        Logger::event(EVENT_LINE_DETECTED, "acid line: liquid present");
+        Logger::event(EVENT_LINE_DETECTED, "KHCO3 line: liquid present");
         lastCode_ = FaultCode::LINE_NOT_EMPTY;
     } else {
         // Liquid gone from the line -> state change for log/UI only.
-        Logger::event(EVENT_LINE_LOST, "acid line: liquid lost");
-        lastCode_ = FaultCode::LINE_NO_ACID;
+        Logger::event(EVENT_LINE_LOST, "KHCO3 line: liquid lost");
+        lastCode_ = FaultCode::LINE_NO_KHCO3;
     }
 }
 
@@ -178,7 +178,7 @@ FaultCode SafetyMonitor::getFaultCode() const {
 
 void SafetyMonitor::clearWarning() {
     warningActive_ = false;
-    if (lastCode_ == FaultCode::LINE_NO_ACID || lastCode_ == FaultCode::LINE_NOT_EMPTY) {
+    if (lastCode_ == FaultCode::LINE_NO_KHCO3 || lastCode_ == FaultCode::LINE_NOT_EMPTY) {
         if (!isFatalFaultActive()) {
             lastCode_ = FaultCode::NONE;
         }
@@ -204,7 +204,7 @@ bool SafetyMonitor::sampleLine() const {
         return injectLineLevel_;
     }
 #endif
-    return Hal::readAcidLine(); // high = acid present
+    return Hal::readKHCO3Line(); // high = KHCO3 present
 }
 
 bool SafetyMonitor::sampleTankEmpty() const {

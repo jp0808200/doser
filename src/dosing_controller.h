@@ -1,6 +1,6 @@
 // DosingController: dosing state machine and dose calculation.
 //
-// Per acid-dosing-fw-specification.md 3.8 (dose calculation, required
+// Per KHCO3-dosing-fw-specification.md 3.8 (dose calculation, required
 // clamping constants, dosing sequence, failure rules) and the Step 5/6
 // prompt requirements.
 //
@@ -21,9 +21,9 @@
 //         does not block dosing. Zero steps:
 //         warning logged, back to IDLE, water accumulator NOT reset.
 //     DOSING / FORWARD_PRIME
-//         engine forward until the acid line detector is present.
+//         engine forward until the KHCO3 line detector is present.
 //         line present      -> start metered run with the target steps
-//         prime timeout     -> warning LINE_NO_ACID, stop, reverse purge;
+//         prime timeout     -> warning LINE_NO_KHCO3, stop, reverse purge;
 //                              purge success -> IDLE without resetting the
 //                              water accumulator (aborted dose)
 //     DOSING / FORWARD_METER
@@ -52,8 +52,8 @@
 // non-blocking, no allocation, no direct Web/MQTT calls (alerts go through
 // the alert queue, spec 3.12 / 4.8), the scheduler and other modules never
 // drive the motor (only this controller does, spec 3.7/3.9).
-#ifndef ACID_DOSE_DOSING_CONTROLLER_H
-#define ACID_DOSE_DOSING_CONTROLLER_H
+#ifndef KHCO3_DOSE_DOSING_CONTROLLER_H
+#define KHCO3_DOSE_DOSING_CONTROLLER_H
 
 #include <Arduino.h>
 
@@ -147,4 +147,4 @@ private:
     float doseWaterMl_ = 0.0f;    // water since dose captured at dosing time
 };
 
-#endif /* ACID_DOSE_DOSING_CONTROLLER_H */
+#endif /* KHCO3_DOSE_DOSING_CONTROLLER_H */

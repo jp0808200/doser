@@ -15,7 +15,7 @@ void setup() {
     // Sensor inputs: external pull-ups are assumed by the hardware,
     // so plain INPUT mode is used (no internal pulls added).
     pinMode(PIN_FLOW_PULSE, INPUT);
-    pinMode(PIN_ACID_LINE_DET, INPUT);
+    pinMode(PIN_KHCO3_LINE_DET, INPUT);
     pinMode(PIN_TANK_LEVEL, INPUT);
     pinMode(PIN_DRV_FAULT, INPUT);
 
@@ -49,8 +49,8 @@ void disableMotor() {
 // Sensor input polarities per specification 3.5 (active-high line and tank
 // inputs, active-low DRV_FAULT; pull-ups are provided by the hardware/
 // driver).
-bool readAcidLine() {
-    return digitalRead(PIN_ACID_LINE_DET) == HAL_SENSOR_ACTIVE_HIGH_LEVEL;
+bool readKHCO3Line() {
+    return digitalRead(PIN_KHCO3_LINE_DET) == HAL_SENSOR_ACTIVE_HIGH_LEVEL;
 }
 
 bool readTankEmpty() {

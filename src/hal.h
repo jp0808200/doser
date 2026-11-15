@@ -1,7 +1,7 @@
-// Hardware abstraction layer for the fixed acid-dosing hardware.
-// Per acid-dosing-fw-specification.md 3.1.
-#ifndef ACID_DOSE_HAL_H
-#define ACID_DOSE_HAL_H
+// Hardware abstraction layer for the fixed KHCO3-dosing hardware.
+// Per KHCO3-dosing-fw-specification.md 3.1.
+#ifndef KHCO3_DOSE_HAL_H
+#define KHCO3_DOSE_HAL_H
 
 #include <stdbool.h>
 
@@ -21,7 +21,7 @@ enum {
 };
 
 // Sensor input interpretation (specification 3.5 behaviour / Step 4 req. 4):
-//   ACID_LINE_DET high = liquid present, TANK_LEVEL high = tank empty
+//   KHCO3_LINE_DET high = liquid present, TANK_LEVEL high = tank empty
 //   (active high), DRV_FAULT low = fault asserted (active low, internal
 //   pull-up on the DRV8825 side).
 enum {
@@ -38,7 +38,7 @@ void setDir(bool reverse);
 void enableMotor();
 void disableMotor();
 
-bool readAcidLine();   // true when liquid is detected in the acid line (input high)
+bool readKHCO3Line();   // true when liquid is detected in the KHCO3 line (input high)
 bool readTankEmpty();  // true when the tank-empty switch is asserted (input high)
 bool readDriverFault();// true when the DRV8825 reports a fault (input low)
 
@@ -52,4 +52,4 @@ void restart();
 
 } // namespace Hal
 
-#endif /* ACID_DOSE_HAL_H */
+#endif /* KHCO3_DOSE_HAL_H */

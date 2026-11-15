@@ -1,6 +1,6 @@
 // DosingController implementation - full dosing sequence (Step 6).
 // Sequence, failure rules and calculations per
-// acid-dosing-fw-specification.md 3.8 and the Step 6 prompt.
+// KHCO3-dosing-fw-specification.md 3.8 and the Step 6 prompt.
 #include "dosing_controller.h"
 
 #include <math.h>
@@ -269,7 +269,7 @@ void DosingController::update(uint32_t nowMs) {
                 // touching the water accumulator (specification 3.8 seq. 1,
                 // Step 6 req. 4, Step 6 verification "aborted dose does not
                 // reset water accumulator").
-                Serial.println("dose               : zero dose required, no acid dispensed, accumulator kept");
+                Serial.println("dose               : zero dose required, no KHCO3 dispensed, accumulator kept");
                 Logger::warning("zero dose steps, returning to IDLE (accumulator kept)");
                 Alerts::queue().push(AlertSeverity::WARNING, FaultCode::NONE,
                                      "dose skipped: zero required volume", millis());
@@ -278,7 +278,7 @@ void DosingController::update(uint32_t nowMs) {
                 return;
             }
             // Start the forward prime (DIR forward, ramp 100 Hz -> target).
-            // The pump runs until the acid line detector is present or the
+            // The pump runs until the KHCO3 line detector is present or the
             // prime timeout (both evaluated in the DOSING passes below).
             phase_ = (uint8_t)Phase::FORWARD_PRIME;
             engine_->startForwardPrime(constants::MAX_FORWARD_PRIME_MS);
@@ -296,7 +296,7 @@ void DosingController::update(uint32_t nowMs) {
                 // ----------------------------------------------------------
                 case Phase::FORWARD_PRIME: {
                     if (safety_->isLinePresent()) {
-                        // Acid reached the line: begin the exact metered run.
+                        // KHCO3 reached the line: begin the exact metered run.
                         phase_ = (uint8_t)Phase::FORWARD_METER;
                         engine_->startForwardMeter(requiredSteps_);
                         Logger::event(EVENT_LINE_DETECTED, "line present, metered dose started");
@@ -305,15 +305,15 @@ void DosingController::update(uint32_t nowMs) {
                         break;
                     }
                     if (engine_->isPrimeTimedOut()) {
-                        // Prime timeout: no acid detected (LINE_NO_ACID
+                        // Prime timeout: no KHCO3 detected (LINE_NO_KHCO3
                         // warning). Stop forward, start reverse purge; if
                         // the purge succeeds the dose is ABORTED - the water
                         // accumulator is NOT reset (Step 6 req. 5).
-                        Serial.println("dose               : PRIME TIMEOUT (LINE_NO_ACID), "
+                        Serial.println("dose               : PRIME TIMEOUT (LINE_NO_KHCO3), "
                                        "stopping forward, starting reverse purge");
-                        Logger::warning("prime timeout: no acid detected in line (LINE_NO_ACID)");
-                        Alerts::queue().push(AlertSeverity::WARNING, FaultCode::LINE_NO_ACID,
-                                             "prime timeout: no acid detected in line", millis());
+                        Logger::warning("prime timeout: no KHCO3 detected in line (LINE_NO_KHCO3)");
+                        Alerts::queue().push(AlertSeverity::WARNING, FaultCode::LINE_NO_KHCO3,
+                                             "prime timeout: no KHCO3 detected in line", millis());
                         engine_->stopNow();
                         doseCompleted_ = false;  // purge success -> IDLE, not POST_DOSE
                         phase_ = (uint8_t)Phase::REVERSE_PURGE;
@@ -349,7 +349,7 @@ void DosingController::update(uint32_t nowMs) {
                         Serial.println("dose               : LINE LOST during metering, "
                                        "stopping forward, starting reverse purge");
                         Logger::event(EVENT_LINE_LOST, "line lost during metering dose");
-                        Alerts::queue().push(AlertSeverity::WARNING, FaultCode::LINE_NO_ACID,
+                        Alerts::queue().push(AlertSeverity::WARNING, FaultCode::LINE_NO_KHCO3,
                                              "line lost during metering dose", millis());
                         engine_->stopNow();
                         doseCompleted_ = false; // abort: accumulator preserved
@@ -381,7 +381,7 @@ void DosingController::update(uint32_t nowMs) {
                             phase_ = (uint8_t)Phase::NONE;
                             fatalHandled_ = false;
                             state_ = (uint8_t)SystemState::IDLE;
-                            Serial.println("dose               : aborted (no acid delivered), "
+                            Serial.println("dose               : aborted (no KHCO3 delivered), "
                                            "line purged back to IDLE, accumulator kept");
                         }
                         break;
@@ -417,7 +417,7 @@ void DosingController::update(uint32_t nowMs) {
 
             // last_dose fields, totals, dose counter.
             store_->setLastDose(doseWaterMl_ / 1000.0f, completedMl);
-            store_->addTotalAcidMilliliters(completedMl);
+            store_->addTotalKHCO3Milliliters(completedMl);
             store_->addTotalWaterLiters(doseWaterMl_ / 1000.0f);
             store_->incrementTotalDoses();
             store_->flushStats();       // NVS write from main loop, after a successful dose
@@ -426,7 +426,7 @@ void DosingController::update(uint32_t nowMs) {
             Logger::event(EVENT_DOSE_COMPLETED, "dose completed");
             Alerts::queue().push(AlertSeverity::INFO, FaultCode::NONE,
                                  "dose completed", millis());
-            Serial.printf("dose               : COMPLETED, %.2f ml acid (%lu steps), %.1f ml water\n",
+            Serial.printf("dose               : COMPLETED, %.2f ml KHCO3 (%lu steps), %.1f ml water\n",
                           (double)completedMl, (unsigned long)completedSteps_,
                           (double)doseWaterMl_);
 

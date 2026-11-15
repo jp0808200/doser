@@ -16,8 +16,8 @@
 // All functions reject malformed input by returning false/0 and write
 // nothing beyond the caller-provided bounds. No allocation, no locks:
 // every call is made on a buffer owned (copied) by the caller.
-#ifndef ACID_DOSE_WEB_JSON_H
-#define ACID_DOSE_WEB_JSON_H
+#ifndef KHCO3_DOSE_WEB_JSON_H
+#define KHCO3_DOSE_WEB_JSON_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -52,4 +52,4 @@ uint8_t arrayObjs(const char *v, size_t len, Elem *elems, uint8_t max);
 
 } // namespace wj
 
-#endif /* ACID_DOSE_WEB_JSON_H */
+#endif /* KHCO3_DOSE_WEB_JSON_H */

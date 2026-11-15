@@ -1,8 +1,8 @@
 // Human-readable names for the core enums, used by the web UI (Step 8),
 // the MQTT payloads (Step 9) and the HIL console. Plain lookup tables in
 // headers: no allocation, no tasks.
-#ifndef ACID_DOSE_NAMES_H
-#define ACID_DOSE_NAMES_H
+#ifndef KHCO3_DOSE_NAMES_H
+#define KHCO3_DOSE_NAMES_H
 
 #include "types.h"
 
@@ -26,7 +26,7 @@ inline const char *faultCodeName(FaultCode c) {
         case FaultCode::NONE:              return "NONE";
         case FaultCode::TANK_EMPTY:        return "TANK_EMPTY";
         case FaultCode::DRIVER_FAULT:      return "DRIVER_FAULT";
-        case FaultCode::LINE_NO_ACID:      return "LINE_NO_ACID";
+        case FaultCode::LINE_NO_KHCO3:      return "LINE_NO_KHCO3";
         case FaultCode::LINE_NOT_EMPTY:    return "LINE_NOT_EMPTY";
         case FaultCode::DOSE_TIMEOUT:      return "DOSE_TIMEOUT";
         case FaultCode::FLOW_NO_CAL:       return "FLOW_NO_CAL";
@@ -49,4 +49,4 @@ inline const char *severityName(AlertSeverity s) {
     }
 }
 
-#endif /* ACID_DOSE_NAMES_H */
+#endif /* KHCO3_DOSE_NAMES_H */

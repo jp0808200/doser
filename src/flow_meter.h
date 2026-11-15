@@ -1,5 +1,5 @@
 // FlowMeter / water volume tracker.
-// Per acid-dosing-fw-specification.md 3.4, 4.4, 4.5 and the Step 2 prompt.
+// Per KHCO3-dosing-fw-specification.md 3.4, 4.4, 4.5 and the Step 2 prompt.
 //
 // GPIO4 falling-edge hardware interrupt increments a volatile 32-bit pulse
 // counter (debounced to a 50 microsecond minimum interval). The counter is
@@ -7,8 +7,8 @@
 // critical section is needed for main-loop reads. Volume tracking,
 // dose-base handling and flow calibration live in the main loop. The ISR does
 // no logging, math, heap, NVS, Web or MQTT work.
-#ifndef ACID_DOSE_FLOW_METER_H
-#define ACID_DOSE_FLOW_METER_H
+#ifndef KHCO3_DOSE_FLOW_METER_H
+#define KHCO3_DOSE_FLOW_METER_H
 
 #include <Arduino.h>
 
@@ -72,4 +72,4 @@ private:
     uint32_t lastFlowActiveMs_ = 0;
 };
 
-#endif /* ACID_DOSE_FLOW_METER_H */
+#endif /* KHCO3_DOSE_FLOW_METER_H */

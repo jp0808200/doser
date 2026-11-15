@@ -1,5 +1,5 @@
 // StepperEngine - DRV8825 STEP/DIR/ENABLE control with linear ramp.
-// Per acid-dosing-fw-specification.md 3.6 (and its required constants),
+// Per KHCO3-dosing-fw-specification.md 3.6 (and its required constants),
 // 4.4/4.5 (volatile shared state, critical section) and the Step 3 prompt.
 //
 // Single speed parameter rule: the ONLY user-adjustable motor speed value is
@@ -21,8 +21,8 @@
 // one short GPIO level read (driver fault) and one esp_timer re-arm.
 // It never logs, never allocates, never calls millis(), and never touches
 // NVS, Web, MQTT or JSON.
-#ifndef ACID_DOSE_STEPPER_ENGINE_H
-#define ACID_DOSE_STEPPER_ENGINE_H
+#ifndef KHCO3_DOSE_STEPPER_ENGINE_H
+#define KHCO3_DOSE_STEPPER_ENGINE_H
 
 #include <Arduino.h>
 
@@ -49,7 +49,7 @@ public:
     void setSpeedHz(uint32_t speedHz);
     uint32_t getSpeedHz() const;
 
-    // Start a forward run that continues until stopNow() (acid prime).
+    // Start a forward run that continues until stopNow() (KHCO3 prime).
     // timeoutMs is clamped to MAX_FORWARD_PRIME_MS and is evaluated only
     // in the main loop via isPrimeTimedOut() (millis-based, not in ISR).
     void startForwardPrime(uint32_t timeoutMs);
@@ -101,4 +101,4 @@ private:
     static void timerCallback(void *arg);
 };
 
-#endif /* ACID_DOSE_STEPPER_ENGINE_H */
+#endif /* KHCO3_DOSE_STEPPER_ENGINE_H */

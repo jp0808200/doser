@@ -1,5 +1,5 @@
 // CalibrationManager: flow-meter and pump calibration (Step 7).
-// Per acid-dosing-fw-specification.md 3.9 (functional description, static
+// Per KHCO3-dosing-fw-specification.md 3.9 (functional description, static
 // interface, flow/pump calibration procedures, internal constraints).
 //
 // Flow calibration (spec 3.9 flow procedure):
@@ -17,7 +17,7 @@
 //     cancelFlowCalibration(): discards the session, previous value kept.
 //
 // Pump calibration (spec 3.9 pump procedure):
-//     NONE -> PUMP_PRIMING         forward run until the acid line detector
+//     NONE -> PUMP_PRIMING         forward run until the KHCO3 line detector
 //                                  is present (prime timeout -> warn, safe
 //                                  reverse purge, abort).
 //     PUMP_PRIMING -> PUMP_METERING  exactly PUMP_CAL_STEPS (1600) steps
@@ -47,8 +47,8 @@
 //  - cancel stops the motor and purges to a dry line when primed;
 //  - no dynamic allocation, no NVS write from callback context (all
 //    store writes happen in the main-loop facade methods only).
-#ifndef ACID_DOSE_CALIBRATION_MANAGER_H
-#define ACID_DOSE_CALIBRATION_MANAGER_H
+#ifndef KHCO3_DOSE_CALIBRATION_MANAGER_H
+#define KHCO3_DOSE_CALIBRATION_MANAGER_H
 
 #include <stdint.h>
 
@@ -145,4 +145,4 @@ private:
     float pumpCalVolumeMl_ = 0.0f;
 };
 
-#endif /* ACID_DOSE_CALIBRATION_MANAGER_H */
+#endif /* KHCO3_DOSE_CALIBRATION_MANAGER_H */

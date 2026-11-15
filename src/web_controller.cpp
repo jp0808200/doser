@@ -216,7 +216,7 @@ bool WebController::authorized(AsyncWebServerRequest *req) {
         return true;
     }
     sWebSelf->incAuthReject();
-    req->requestAuthentication(AsyncAuthType::AUTH_BASIC, "Acid Doser");
+    req->requestAuthentication(AsyncAuthType::AUTH_BASIC, "KHCO3 Doser");
     return false;
 }
 
@@ -236,7 +236,7 @@ static bool needAuth(AsyncWebServerRequest *req) {
 // ---------------------------------------------------------------------------
 static const char PAGE_STATUS[] =
     R"HTML(<!doctype html><html><head><meta charset=utf-8><meta name=viewport
-content="width=device-width,initial-scale=1"><title>Acid Doser</title><style>
+content="width=device-width,initial-scale=1"><title>KHCO3 Doser</title><style>
 body{font:14px sans-serif;margin:14px;background:#f6f7f9}
 h1{font-size:17px}nav a{color:#155fa0;margin-right:10px}
 table{border-collapse:collapse;background:#fff;border:1px solid #dde1e6}
@@ -244,7 +244,7 @@ td{padding:3px 9px 3px 1px;text-align:left}
 .ok{color:#0b7a3b}.bad{color:#c02b20}
 button{font-size:14px;padding:9px 15px;background:#155fa0;color:#fff;
 border:0;border-radius:4px;margin-top:8px}button:disabled{opacity:.5}
-#m{margin-left:10px;font-size:13px}</style></head><body><h1>Acid Doser</h1>
+#m{margin-left:10px;font-size:13px}</style></head><body><h1>KHCO3 Doser</h1>
 <nav><a href=/config>Config</a><a href=/calibration>Calibration</a>
 <a href=/stats>Stats</a></nav><table>
 <tr><td>State</td><td id=state>-</td></tr>
@@ -293,13 +293,15 @@ static const char PAGE_CONFIG[] =
 <style>body{font:13px sans-serif;margin:10px}h1{font-size:14px}
 h2{font-size:13px;margin:10px 0 2px;color:#1560a8}
 input{margin:1px 2px 1px 0}.e{color:#c22;font-size:12px}</style></head><body>
-<h1>Acid Doser &mdash; Config</h1><a href=/>status</a> | <a href=/calibration>cal</a> | <a href=/stats>stats</a>
+<h1>KHCO3 Doser &mdash; Config</h1><a href=/>status</a> | <a href=/calibration>cal</a> | <a href=/stats>stats</a>
 <h2>Wi-Fi</h2>SSID <input id=a> Pass <input id=b type=password> <button onclick=W()>Save</button>
 <h2>Web auth</h2>User <input id=c> Pass <input id=d type=password> <button onclick=A()>Save</button>
 <h2>Dosing</h2>Hz <input id=e type=number> ml/L <input id=f type=number step=0.1> <button onclick=D()>Save</button>
 <h2>Schedule (h:m, tick=on)</h2><div id=g></div> <button onclick=S()>Save</button>
 <h2>MQTT</h2><input id=i type=checkbox>on host <input id=j> port <input id=k type=number> user <input id=l> pass <input id=m type=password> base <input id=nb> <button onclick=Mq()>Save</button>
 <h2>Time (UTC offset, NTP, sync)</h2>TZ min <input id=o type=number> <input id=p type=checkbox>NTP <input id=q> epoch <input id=r type=number> <button onclick=T()>Save</button>
+<h2 style=color:#c02b20>Factory reset</h2>Erases all settings and statistics, then reboots.
+<button onclick=F() style=background:#c02b20;color:#fff;padding:8px 14px;border:0;border-radius:4px>Factory Reset</button>
 <div id=x class=e>ready</div><script>
 var X=document.getElementById('x');
 function v(i){return document.getElementById(i).value}
@@ -311,6 +313,7 @@ function D(){P('/api/motor_speed',{speed_hz:+v('e')});P('/api/dose_factor',{ml_p
 function S(){var a=[];for(var i=0;i<4;i++)a.push({hour:+v('h'+i),minute:+v('n'+i),enabled:c('eb'+i)});P('/api/schedule',{slots:a})}
 function Mq(){P('/api/mqtt',{enabled:c('i'),host:v('j'),port:+v('k'),user:v('l'),password:v('m'),base_topic:v('nb')})}
 function T(){var o={timezone_offset_min:+v('o'),ntp_enabled:c('p'),ntp_server:v('q')};var e=+v('r');if(e>0)o.epoch=e;P('/api/time',o)}
+function F(){if(!confirm('Factory reset? All settings and statistics will be erased and the device will reboot.'))return;P('/api/reset_defaults',{})}
 function v2(i,x){document.getElementById(i).value=x}
 function c2(i,x){document.getElementById(i).checked=!!x}
 for(var i=0;i<4;i++)document.getElementById('g').innerHTML+='<br>'+(i+1)+' <input type=number size=2 id=h'+i+'>:<input type=number size=2 id=n'+i+'><input type=checkbox id=eb'+i+'>';
@@ -333,7 +336,7 @@ fieldset{margin:8px 0;padding:9px;background:#fff;min-width:max-content}
 legend{font-weight:600}input{font-size:13px;padding:4px;margin:1px}
 button{font-size:13px;padding:7px 12px;background:#155fa0;color:#fff;border:0}
 #m{font-size:13px;margin:6px 0}</style></head><body>
-<h1>Acid Doser - Calibration</h1><a href=/>&larr; status</a>
+<h1>KHCO3 Doser - Calibration</h1><a href=/>&larr; status</a>
 <p>State: <b id=calibration_state>-</b> &middot; Flow pulses:
 <b id=flow_cal_pulses>-</b> &middot; Pump steps: <b id=pump_cal_steps>-</b></p>
 <fieldset><legend>Flow meter</legend>
@@ -372,13 +375,13 @@ content="width=device-width,initial-scale=1"><title>Stats</title><style>
 body{font:14px sans-serif;margin:14px;background:#f6f7f9}
 h1{font-size:17px}a{color:#155fa0}
 table{border-collapse:collapse;background:#fff;border:1px solid #dde1e6}
-td{padding:3px 9px 3px 1px}</style></head><body><h1>Acid Doser - Stats</h1>
+td{padding:3px 9px 3px 1px}</style></head><body><h1>KHCO3 Doser - Stats</h1>
 <a href=/>&larr; status</a><table>
 <tr><td>Total doses</td><td id=total_doses>-</td></tr>
 <tr><td>Total water (l)</td><td id=total_water_l>-</td></tr>
-<tr><td>Total acid (ml)</td><td id=total_acid_ml>-</td></tr>
+<tr><td>Total KHCO3 (ml)</td><td id=total_KHCO3_ml>-</td></tr>
 <tr><td>Last dose water (l)</td><td id=last_dose_water_l>-</td></tr>
-<tr><td>Last dose acid (ml)</td><td id=last_dose_acid_ml>-</td></tr>
+<tr><td>Last dose KHCO3 (ml)</td><td id=last_dose_KHCO3_ml>-</td></tr>
 <tr><td>Motor speed</td><td id=motor_speed_hz>-</td></tr>
 <tr><td>Boot count</td><td id=boot_count>-</td></tr>
 <tr><td>Watchdog resets</td><td id=watchdog_reset_count>-</td></tr>
@@ -508,10 +511,10 @@ void WebController::hApiState(AsyncWebServerRequest *req) {
          (unsigned long)st.totalDoses);
     n = jadd(buf, sizeof(buf), n, "\"total_water_l\":%.1f,",
          (double)(st.totalWaterLiters));
-    n = jadd(buf, sizeof(buf), n, "\"total_acid_ml\":%.1f,",
-         (double)st.totalAcidMilliliters);
+    n = jadd(buf, sizeof(buf), n, "\"total_KHCO3_ml\":%.1f,",
+         (double)st.totalKHCO3Milliliters);
     n = jadd(buf, sizeof(buf), n, "\"last_dose_ml\":%.1f,",
-         (double)st.lastDoseAcidMilliliters);
+         (double)st.lastDoseKHCO3Milliliters);
     n = jadd(buf, sizeof(buf), n, "\"last_dose_water_l\":%.1f,",
          (double)(st.lastDoseWaterLiters));
     n = jadd(buf, sizeof(buf), n, "\"flow_calibration_ppl\":%.1f,",
@@ -558,9 +561,9 @@ void WebController::hApiStats(AsyncWebServerRequest *req) {
     snprintf(buf, sizeof(buf),
              "{\"total_doses\":%lu,"
              "\"total_water_l\":%.1f,"
-             "\"total_acid_ml\":%.1f,"
+             "\"total_KHCO3_ml\":%.1f,"
              "\"last_dose_water_l\":%.1f,"
-             "\"last_dose_acid_ml\":%.1f,"
+             "\"last_dose_KHCO3_ml\":%.1f,"
              "\"motor_speed_hz\":%lu,"
              "\"boot_count\":%lu,"
              "\"watchdog_reset_count\":%lu,"
@@ -568,9 +571,9 @@ void WebController::hApiStats(AsyncWebServerRequest *req) {
              "\"last_dose_epoch\":%lu}",
              (unsigned long)st.totalDoses,
              (double)st.totalWaterLiters,
-             (double)st.totalAcidMilliliters,
+             (double)st.totalKHCO3Milliliters,
              (double)st.lastDoseWaterLiters,
-             (double)st.lastDoseAcidMilliliters,
+             (double)st.lastDoseKHCO3Milliliters,
              (unsigned long)app.configStore().getAppConfig().motorSpeedHz,
              (unsigned long)bi.bootCount,
              (unsigned long)bi.watchdogResetCount,

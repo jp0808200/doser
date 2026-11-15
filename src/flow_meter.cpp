@@ -10,6 +10,14 @@
 // Counters are 32-bit: on the ESP32-C3 (RV32) aligned 32-bit loads and
 // stores are atomic, so the ISR increments and main-loop reads need no
 // critical section.
+//
+// Overflow invariant: gFlowPulseCount is a wrapping (non-monotonic) counter.
+// At ~1300 pulses/L and 2 L/min it wraps once per ~3 years of continuous
+// flow (and restarts at 0 on every boot since it is RAM-only). All
+// consumers therefore MUST compute wrapped deltas (uint32 subtraction,
+// count - base), never `count > base` comparisons. A delta spans the full
+// 2^32 range only if > ~3.3 million litres pass without a dose-base reset
+// or reboot, which daily dosing rules out.
 static volatile uint32_t gFlowPulseCount = 0;
 static volatile uint32_t gFlowDoseBase = 0;
 static volatile uint32_t gFlowCalStartPulse = 0;

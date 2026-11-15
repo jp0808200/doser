@@ -1,7 +1,7 @@
 // ConfigUpdateQueue: bounded, thread-safe queue between the web request
 // handlers (AsyncTCP library context) and the main loop (AppCore).
 //
-// Per acid-dosing-fw-specification.md 3.11 internal constraints and 4.8
+// Per KHCO3-dosing-fw-specification.md 3.11 internal constraints and 4.8
 // ("Web handler -> ConfigStore: Config update queue, queue protected by
 // mutex"): request handlers only validate input and push a ConfigUpdate;
 // AppCore processes the queue once per main loop and performs the NVS
@@ -15,8 +15,8 @@
 //   never yield/heap/NVS/logging inside).
 // - When full the OLDEST entry is overwritten and a dropped counter is
 //   incremented (same policy as the alert queue, spec 3.12).
-#ifndef ACID_DOSE_CONFIG_UPDATE_H
-#define ACID_DOSE_CONFIG_UPDATE_H
+#ifndef KHCO3_DOSE_CONFIG_UPDATE_H
+#define KHCO3_DOSE_CONFIG_UPDATE_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -101,4 +101,4 @@ namespace ConfigQueue {
 ConfigUpdateQueue &instance();
 }
 
-#endif /* ACID_DOSE_CONFIG_UPDATE_H */
+#endif /* KHCO3_DOSE_CONFIG_UPDATE_H */

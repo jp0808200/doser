@@ -1,4 +1,4 @@
-// Acid-Dosing Unit Firmware - application entry point.
+// KHCO3-Dosing Unit Firmware - application entry point.
 // Cooperative super-loop only: the single Arduino loopTask is the only
 // application context. No FreeRTOS tasks are created.
 #include <Arduino.h>
