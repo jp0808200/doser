@@ -71,7 +71,7 @@ Recovery to setup mode: clear NVS (`doser*` namespaces) or use
 
 ## 4. Web UI
 
-Base URL: the unit's LAN IP (STA) or `http://192No.168.4.1` (AP).
+Base URL: the unit's LAN IP (STA) or `http://192.168.4.1` (AP).
 
 | Page           | Purpose                                                      |
 | -------------- | ------------------------------------------------------------ |
