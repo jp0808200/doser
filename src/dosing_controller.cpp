@@ -118,6 +118,28 @@ bool DosingController::isDoseActive() const {
 }
 
 bool DosingController::requestManualDose() {
+    // Stuck non-fatal ERROR recovery: an aborted sequence (DOSE_READY abort
+    // or purge timeout / LINE_NOT_EMPTY) latches ERROR; the state machine
+    // has no other exit, so without this the controller would accept
+    // manual requests into a dead IDLE path and never dose again (recovery
+    // previously required a power cycle). An operator's explicit command
+    // clears the non-fatal latch. Fatal faults (driver fault) keep the
+    // latch and are rejected below; the engine's own FAULT latch is never
+    // cleared here (StepperEngine refuses to re-arm while in FAULT).
+    if ((SystemState)state_ == SystemState::ERROR) {
+        if (safety_ != nullptr && safety_->isFatalFaultActive()) {
+            Logger::warning("manual dose rejected: fatal fault latched (ERROR held)");
+            return false;
+        }
+        phase_ = (uint8_t)Phase::NONE;
+        fatalHandled_ = false;
+        pendingManual_ = false;
+        doseCompleted_ = false;
+        completedSteps_ = 0;
+        state_ = (uint8_t)SystemState::IDLE;
+        Serial.println("manual dose      : non-fatal ERROR latch cleared -> IDLE");
+        Logger::info("manual dose: cleared non-fatal ERROR latch");
+    }
     // Rejection rules (Step 6 requirement 9): calibration active, dose
     // active, fatal fault (driver fault), motor busy, not dosing-ready.
     // Tank empty is a WARNING only and does NOT reject a manual dose.

@@ -627,6 +627,14 @@ SystemState AppCore::getState() {
     if (calibration_.isActive()) {
         return SystemState::CALIBRATION;
     }
+    // An aborted (non-fatal) sequence latches ERROR INSIDE the DosingController;
+    // it is not "active", so without this check the fallback below would spoof
+    // "COUNTING" while the dosing state machine is frozen (no manual or
+    // scheduled dose would ever run, and dosingGuard would still claim the
+    // state allows dosing). Report ERROR so web/MQTT see the latched fault.
+    if ((SystemState)dosing_.getState() == SystemState::ERROR) {
+        return SystemState::ERROR;
+    }
     if (flowMeter_.getWaterVolumeLitersSinceDose() > 0.0f) {
         return SystemState::COUNTING;
     }

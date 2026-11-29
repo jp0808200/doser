@@ -95,7 +95,10 @@ public:
     // active (flow or pump, Step 7), a fatal fault (driver fault) is active,
     // the motor is otherwise busy, or dosing conditions (calibrations)
     // are not met. Tank empty is a warning only and does not reject.
-    // Accepted (state -> DOSE_READY) otherwise.
+    // A non-fatal latched ERROR (aborted sequence) is cleared back to IDLE
+    // by an accepted request - the operator's command is the only recovery
+    // path (no other transition leaves ERROR); a fatal fault keeps the
+    // latch and rejects. Accepted (state -> DOSE_READY) otherwise.
     bool requestManualDose();
 
     // Abort the active dose: stops the motor immediately, keeps the water
