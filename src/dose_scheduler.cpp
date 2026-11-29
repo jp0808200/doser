@@ -26,6 +26,41 @@ void DoseScheduler::update(uint32_t nowMs) {
     }
     lastCheckMs_ = nowMs;
 
+    // Heartbeat (runs even when time is unknown): once per hour log the
+    // scheduler's situation so the dark-failure paths (time never known,
+    // all slots disabled) surface in the short /debug/logs window without
+    // flooding it in between.
+    if (ticksSinceHeartbeat_ >= constants::SCHED_HEARTBEAT_TICKS) {
+        ticksSinceHeartbeat_ = 0;
+        if (clock_ == nullptr || !clock_->isTimeKnown()) {
+            Logger::warning("scheduler: time UNKNOWN - slots inactive, check NTP/manual time");
+        } else {
+            char buf[24];
+            if (clock_->formatLocal(buf, sizeof(buf))) {
+                char line[64];
+                snprintf(line, sizeof(line), "scheduler: armed, local time %s", buf);
+                Logger::info(line);
+            }
+        }
+    } else if (ticksSinceHeartbeat_ < 0xFFFFFFu) {
+        ticksSinceHeartbeat_++;
+    }
+
+    // Expire a request the DosingController never consumed. A controller
+    // state that is not IDLE (e.g. the latched ERROR) would otherwise hold
+    // the request forever and - via requestPending() - silently suppress
+    // every future slot. Dropping it keeps the scheduler alive and leaves
+    // a log line for the field log.
+    if (requestPending() && requestRaisedAtMs_ != 0 &&
+        nowMs - requestRaisedAtMs_ >= constants::SCHED_REQUEST_EXPIRY_MS) {
+        const uint8_t dropped = consumeRequest();
+        Serial.printf("scheduler          : slot %u request DROPPED - dosing controller "
+                      "did not consume it in time (state not IDLE?)\n",
+                      (unsigned)dropped);
+        Logger::warning("scheduler: pending request dropped, dosing controller not in IDLE "
+                       "(state machine latched?)");
+    }
+
     // Guard: no dose when time is unknown, or when AppCore says dosing is
     // not allowed (state not IDLE/COUNTING, fatal fault, calibration or an
     // active dose).
@@ -58,8 +93,13 @@ void DoseScheduler::update(uint32_t nowMs) {
         }
         // If a request is already pending we do not overwrite it; the
         // pending slot will be consumed by the DosingController before the
-        // next once-per-second tick.
+        // next once-per-second tick (or expired by the expiry check above).
+        // This is an abnormal situation - log it so 'slots never fire' is
+        // visible in the short field log instead of silent.
         if (requestPending()) {
+            Logger::warning("scheduler: slot time matched but request still pending - skipped");
+            Serial.printf("scheduler          : slot %u time matched but request pending - skipped\n",
+                          (unsigned)slot);
             continue;
         }
         fireSlot(slot, today);
@@ -71,6 +111,7 @@ void DoseScheduler::fireSlot(uint8_t slot, uint16_t today) {
     // set the pending id first, then persist the day key so a reboot in the
     // same minute cannot cause a double fire. All main-loop only.
     requestSlot_ = slot;
+    requestRaisedAtMs_ = millis();
     store_->setSlotFiredDay(slot, today+1);
     Serial.printf("scheduler          : slot %u matched, dose requested\n",
                   (unsigned)slot);

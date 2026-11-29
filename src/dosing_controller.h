@@ -35,6 +35,11 @@
 //         engine reverse until the line detector is empty.
 //         line empty        -> dose complete? POST_DOSE : IDLE (aborted)
 //         purge timeout     -> stop, ERROR (LINE_NOT_EMPTY)
+//     ERROR -> IDLE
+//         non-fatal ERROR latches (purge timeout, DOSE_READY abort) self-
+//         clear after DOSE_ERROR_RECOVER_MS when no fatal fault or engine
+//         FAULT is held, so an aborted sequence cannot permanently swallow
+//         scheduler requests; water accumulator is preserved.
 //     POST_DOSE -> IDLE
 //         completed metered ml = completed steps * pump_ml_per_step,
 //         totals + last-dose fields updated, stats flushed to NVS,
@@ -95,10 +100,10 @@ public:
     // active (flow or pump, Step 7), a fatal fault (driver fault) is active,
     // the motor is otherwise busy, or dosing conditions (calibrations)
     // are not met. Tank empty is a warning only and does not reject.
-    // A non-fatal latched ERROR (aborted sequence) is cleared back to IDLE
-    // by an accepted request - the operator's command is the only recovery
-    // path (no other transition leaves ERROR); a fatal fault keeps the
-    // latch and rejects. Accepted (state -> DOSE_READY) otherwise.
+    // A non-fatal latched ERROR (aborted sequence) is cleared back to IDLE by
+    // an accepted request (immediate operator recovery) or automatically after
+    // DOSE_ERROR_RECOVER_MS (self-recovery in update()); a fatal fault keeps
+    // the latch and rejects. Accepted (state -> DOSE_READY) otherwise.
     bool requestManualDose();
 
     // Abort the active dose: stops the motor immediately, keeps the water
@@ -143,6 +148,9 @@ private:
     bool fatalHandled_ = false;   // abort log throttling for a persistent fault
     bool pendingManual_ = false;  // manual request awaiting IDLE entry
     bool doseCompleted_ = false;  // metered phase finished (drives POST_DOSE vs. IDLE after purge)
+    // millis() when the ERROR state was latched (0 = not latched); drives the
+    // non-fatal ERROR self-recovery after DOSE_ERROR_RECOVER_MS.
+    uint32_t errorLatchedAtMs_ = 0;
 
     float requiredMl_ = 0.0f;
     uint32_t requiredSteps_ = 0;

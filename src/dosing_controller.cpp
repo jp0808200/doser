@@ -136,6 +136,7 @@ bool DosingController::requestManualDose() {
         pendingManual_ = false;
         doseCompleted_ = false;
         completedSteps_ = 0;
+        errorLatchedAtMs_ = 0;
         state_ = (uint8_t)SystemState::IDLE;
         Serial.println("manual dose      : non-fatal ERROR latch cleared -> IDLE");
         Logger::info("manual dose: cleared non-fatal ERROR latch");
@@ -232,6 +233,7 @@ void DosingController::update(uint32_t nowMs) {
             fatalHandled_ = true;
             phase_ = (uint8_t)Phase::NONE;
             state_ = (uint8_t)SystemState::ERROR;
+            errorLatchedAtMs_ = nowMs;
             Serial.println("dose               : ABORTED (fatal fault), state=ERROR, accumulator kept");
             return;
         }
@@ -283,6 +285,7 @@ void DosingController::update(uint32_t nowMs) {
                 abortDose(code, "dosing conditions not met at DOSE_READY");
                 phase_ = (uint8_t)Phase::NONE;
                 state_ = (uint8_t)SystemState::ERROR;
+                errorLatchedAtMs_ = nowMs;
                 Serial.println("dose               : ABORTED at DOSE_READY (not dosing-ready), state=ERROR");
                 return;
             }
@@ -416,6 +419,7 @@ void DosingController::update(uint32_t nowMs) {
                                   "reverse purge timeout: line not empty");
                         phase_ = (uint8_t)Phase::NONE;
                         state_ = (uint8_t)SystemState::ERROR;
+                        errorLatchedAtMs_ = nowMs;
                         Serial.println("dose               : PURGE TIMEOUT, state=ERROR, accumulator kept");
                         return;
                     }
@@ -462,7 +466,34 @@ void DosingController::update(uint32_t nowMs) {
             break;
         }
 
-        case SystemState::ERROR:
+        case SystemState::ERROR: {
+            // Self-recovery of a NON-fatal latched ERROR (purge timeout,
+            // DOSE_READY abort). Previously this state had no exit other
+            // than an operator manual request: the latched controller
+            // swallowed every scheduler request forever (silently) and the
+            // UI still showed COUNTING. After DOSE_ERROR_RECOVER_MS the
+            // latch clears and the controller returns to IDLE, keeping the
+            // water accumulator. A still-active fatal fault (driver fault,
+            // handled by AppCore's safe stop / SAFE_SHUTDOWN) or an engine
+            // FAULT latch keeps the ERROR.
+            if (errorLatchedAtMs_ != 0 &&
+                nowMs - errorLatchedAtMs_ >= constants::DOSE_ERROR_RECOVER_MS) {
+                const bool keepLatched =
+                    (safety_ != nullptr && safety_->isFatalFaultActive()) ||
+                    (engine_ != nullptr && engine_->getMode() == StepperEngine::Mode::FAULT);
+                if (keepLatched) {
+                    break;
+                }
+                errorLatchedAtMs_ = 0;
+                fatalHandled_ = false;
+                phase_ = (uint8_t)Phase::NONE;
+                state_ = (uint8_t)SystemState::IDLE;
+                Serial.println("dose               : non-fatal ERROR latch self-cleared after "
+                               "30 s, back to IDLE (accumulator kept)");
+                Logger::warning("dosing: non-fatal ERROR latch self-cleared, controller back to IDLE");
+            }
+            break;
+        }
         case SystemState::POWER_ON:
         case SystemState::COUNTING:
         case SystemState::CALIBRATION:

@@ -28,6 +28,7 @@
 #include <Arduino.h>
 
 #include <stdint.h>
+#include <string.h>
 
 #include "clock_manager.h"
 #include "config_store.h"
@@ -90,6 +91,11 @@ private:
     MayDoseGuard mayDose_ = nullptr;
     void *guardContext_ = nullptr;
     uint32_t lastCheckMs_ = 0;
+    // millis() when the current request was raised (0 = no request raised
+    // yet this boot); used to expire requests the DosingController never
+    // consumed so a wedged controller cannot silence the scheduler forever.
+    uint32_t requestRaisedAtMs_ = 0;
+    uint32_t ticksSinceHeartbeat_ = 0;
     volatile uint8_t requestSlot_ = SCHED_NO_REQUEST;
 };
 

@@ -58,6 +58,18 @@ constexpr uint32_t FLOW_CAL_WAIT_SETTLE_MS   = 2500;
 
 // Scheduler (specification 3.7): the once-per-second schedule check period.
 constexpr uint32_t SCHED_CHECK_PERIOD_MS     = 1000;
+// A scheduler request that the DosingController does not consume within this
+// window is dropped (with a log) so a wedged controller state cannot silently
+// suppress every future slot via the pending-request gate.
+constexpr uint32_t SCHED_REQUEST_EXPIRY_MS   = 5000;
+// Non-fatal latched ERROR in the DosingController auto-clears back to IDLE
+// after this long (only when no fatal fault / engine FAULT is held), so a
+// single aborted sequence cannot permanently swallow scheduled doses.
+constexpr uint32_t DOSE_ERROR_RECOVER_MS     = 30000;
+// Periodic scheduler heartbeat (in once-per-second update ticks): keeps the
+// "time unknown" / slot-disabled dark-failure paths visible in the short
+// /debug/logs window.
+constexpr uint32_t SCHED_HEARTBEAT_TICKS     = 3600;
 constexpr float DEFAULT_PUMP_ML_PER_STEP      = 0.05f;
 constexpr float MIN_PUMP_ML_PER_STEP          = 0.0001f;
 constexpr float MAX_PUMP_ML_PER_STEP          = 100.0f;
