@@ -382,6 +382,7 @@ td{padding:3px 9px 3px 1px}</style></head><body><h1>KHCO3 Doser - Stats</h1>
 <tr><td>Total KHCO3 (ml)</td><td id=total_KHCO3_ml>-</td></tr>
 <tr><td>Last dose water (l)</td><td id=last_dose_water_l>-</td></tr>
 <tr><td>Last dose KHCO3 (ml)</td><td id=last_dose_KHCO3_ml>-</td></tr>
+<tr><td>Avg flow, last 100 L (l/min)</td><td id=avg_flow_lpm_100L>-</td></tr>
 <tr><td>Motor speed</td><td id=motor_speed_hz>-</td></tr>
 <tr><td>Boot count</td><td id=boot_count>-</td></tr>
 <tr><td>Watchdog resets</td><td id=watchdog_reset_count>-</td></tr>
@@ -557,6 +558,7 @@ void WebController::hApiStats(AsyncWebServerRequest *req) {
     AppCore &app = *sWebSelf->app_;
     const StatsData &st = app.configStore().getStatsData();
     const BootInfo &bi = app.configStore().getBootInfo();
+    const AppCore::FlowStatus &fs = app.getFlowStatus();
     char buf[512];
     snprintf(buf, sizeof(buf),
              "{\"total_doses\":%lu,"
@@ -564,6 +566,7 @@ void WebController::hApiStats(AsyncWebServerRequest *req) {
              "\"total_KHCO3_ml\":%.1f,"
              "\"last_dose_water_l\":%.1f,"
              "\"last_dose_KHCO3_ml\":%.1f,"
+             "\"avg_flow_lpm_100L\":%.2f,"
              "\"motor_speed_hz\":%lu,"
              "\"boot_count\":%lu,"
              "\"watchdog_reset_count\":%lu,"
@@ -574,6 +577,7 @@ void WebController::hApiStats(AsyncWebServerRequest *req) {
              (double)st.totalKHCO3Milliliters,
              (double)st.lastDoseWaterLiters,
              (double)st.lastDoseKHCO3Milliliters,
+             (double)fs.avgFlowLpm100L,
              (unsigned long)app.configStore().getAppConfig().motorSpeedHz,
              (unsigned long)bi.bootCount,
              (unsigned long)bi.watchdogResetCount,

@@ -24,7 +24,9 @@ public:
     // Detaches the interrupt. Pulse counter state is preserved.
     void stop();
 
-    // Calibration factor. Main loop only.
+    // Sets a new calibration. If the value actually changes, re-anchors the
+    // 100-liter average window at the current pulse count so the in-flight
+    // window is not recomputed with a different pulses/liter factor.
     void setCalibration(float pulsesPerLiter);
     float getPulsesPerLiter() const { return calibrationPpl_; }
 
@@ -53,10 +55,25 @@ public:
     // Last successfully completed pulses/liter value (0 if none yet).
     float getLastCalibratedPulsesPerLiter() const { return lastResultPpl_; }
 
-    // Main-loop hook: refreshes bookkeeping (flow-freshness tracking).
+    // Main-loop hook: refreshes bookkeeping (flow-freshness tracking) and
+    // advances the average flow-rate window (see below).
     void update(uint32_t nowMs);
     // True when the last accepted pulse is younger than maxAgeMs.
     bool isFresh(uint32_t maxAgeMs) const;
+
+    // Average flow-rate window (feature: flow averaged over every 100 L of
+    // measured flow). All main loop only.
+    // Average flow (L/min) of the most recently completed 100-liter window:
+    // 100 L / flow-active time until the 100th liter was counted. The
+    // window's time accumulator is frozen while the flow is stopped (no
+    // pulse within FLOW_STOPPED_AFTER_MS = 1 s), so a stopped flow does not
+    // drag the average down.
+    // 0.0 until the first window has completed.
+    float getAvgFlowLpm() const { return avgFlowLpm_; }
+    // One-shot flag: set when a 100-liter window just completed, consumed
+    // (cleared) by this call. AppCore uses it to force an immediate MQTT
+    // stats publish and to log the new reading.
+    bool takeFlowWindowDone();
 
 #ifdef ENABLE_TEST_INJECTION
     // Test hook: adds N virtual pulses to the main pulse counter.
@@ -70,6 +87,17 @@ private:
     bool calibrationActive_ = false;
     uint32_t lastSeenCount_ = 0;
     uint32_t lastFlowActiveMs_ = 0;
+
+    // 100-liter average flow-rate window (main loop only; anchored to a
+    // pulse count so it uses the same wrapped-delta arithmetic as the rest
+    // of the volume math).
+    uint32_t windowBasePulse_ = 0;   // pulse count at window start
+    uint32_t windowElapsedMs_ = 0;   // flow-active ms accumulated this window;
+                                     // frozen while the flow is stopped (>= 1 s
+                                     // without a pulse, see FLOW_STOPPED_AFTER_MS)
+    uint32_t windowTickMs_ = 0;      // previous update() tick (for the delta)
+    float avgFlowLpm_ = 0.0f;        // last completed window (L/min)
+    bool windowDoneFlag_ = false;    // one-shot completion flag
 };
 
 #endif /* KHCO3_DOSE_FLOW_METER_H */

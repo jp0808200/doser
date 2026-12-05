@@ -635,7 +635,14 @@ SystemState AppCore::getState() {
     if ((SystemState)dosing_.getState() == SystemState::ERROR) {
         return SystemState::ERROR;
     }
-    if (flowMeter_.getWaterVolumeLitersSinceDose() > 0.0f) {
+    // COUNTING only while the flow meter is actually counting. The same
+    // rule as the 100-L average window applies: once no pulse has been
+    // accepted for FLOW_STOPPED_AFTER_MS (1 s) the system is no longer
+    // counting and reports IDLE (the since-dose water accumulator is kept;
+    // a fresh pulse puts the state back to COUNTING). Web UI, /api/state
+    // and the MQTT status payload all derive from this getter.
+    if (flowMeter_.getWaterVolumeLitersSinceDose() > 0.0f &&
+        flowMeter_.isFresh(constants::FLOW_STOPPED_AFTER_MS)) {
         return SystemState::COUNTING;
     }
     return SystemState::IDLE;
@@ -681,6 +688,17 @@ void AppCore::updateFlowStatus() {
     s.waterLitersSinceDose = flowMeter_.getWaterVolumeLitersSinceDose();
     s.waterMlSinceDose = flowMeter_.getEstimatedWaterMillilitersSinceDose();
     s.flowFresh = flowMeter_.isFresh(FLOW_FRESH_MAX_AGE_MS);
+    // 100-liter average flow window: latch the latest reading, and when a
+    // window just completed log it and force an immediate MQTT stats
+    // publish (same forced-publish pattern as the post-dose stats). The
+    // publish itself happens later in this same loop via
+    // mqttReporter_.publishIfDue().
+    s.avgFlowLpm100L = flowMeter_.getAvgFlowLpm();
+    if (flowMeter_.takeFlowWindowDone()) {
+        Serial.printf("flow: 100 L window complete, avg %.2f l/min\n",
+                      (double)s.avgFlowLpm100L);
+        mqttReporter_.requestStatsPublish();
+    }
 }
 
 #ifdef ENABLE_TEST_INJECTION

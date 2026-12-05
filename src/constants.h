@@ -37,6 +37,16 @@ constexpr float MAX_FLOW_PULSES_PER_LITER     = 100000.0f;
 // Flow-meter pulse debounce: any two accepted pulses closer together
 // than this are ignored as bounce/noise (specification 3.4).
 constexpr uint32_t FLOW_MIN_PULSE_INTERVAL_US = 50;
+// Average flow-rate window: the flow rate (L/min) is averaged over every
+// block of this much measured flow (rolling 100-litre windows, anchored
+// to pulse counts, independent of the dose base and of reboots within
+// a single boot session).
+constexpr float FLOW_AVG_WINDOW_LITERS = 100.0f;
+// The flow is considered STOPPED once this long passes without an accepted
+// pulse. Used by the average flow-rate window: its time accumulator is
+// frozen while the flow is stopped (short inter-pulse gaps do not count,
+// only the one-second-or-longer gaps stop the clock).
+constexpr uint32_t FLOW_STOPPED_AFTER_MS = 1000;
 // Maximum measured volume accepted by a flow calibration session (liters).
 constexpr float MAX_FLOW_CAL_VOLUME_LITER     = 1000.0f;
 

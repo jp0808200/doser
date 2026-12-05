@@ -393,6 +393,7 @@ bool MqttReporter::publishStatsNow(uint32_t nowMs) {
     const AppConfig &cfg = app.configStore().getAppConfig();
     const StatsData &st = app.configStore().getStatsData();
     const BootInfo &bi = app.configStore().getBootInfo();
+    const AppCore::FlowStatus &fs = app.getFlowStatus();
     char buf[PAYLOAD_MAX];
     const int r = snprintf(buf, sizeof(buf),
         "{\"total_doses\":%lu,"
@@ -400,6 +401,7 @@ bool MqttReporter::publishStatsNow(uint32_t nowMs) {
         "\"total_KHCO3_ml\":%.1f,"
         "\"last_dose_water_ml\":%.0f,"
         "\"last_dose_KHCO3_ml\":%.1f,"
+        "\"avg_flow_lpm_100L\":%.2f,"
         "\"motor_speed_hz\":%lu,"
         "\"boot_count\":%lu,"
         "\"watchdog_reset_count\":%lu}",
@@ -408,6 +410,7 @@ bool MqttReporter::publishStatsNow(uint32_t nowMs) {
         (double)st.totalKHCO3Milliliters,
         (double)(st.lastDoseWaterLiters * 1000.0f),
         (double)st.lastDoseKHCO3Milliliters,
+        (double)fs.avgFlowLpm100L,
         (unsigned long)cfg.motorSpeedHz,
         (unsigned long)bi.bootCount,
         (unsigned long)bi.watchdogResetCount);

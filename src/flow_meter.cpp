@@ -47,6 +47,15 @@ void FlowMeter::stop() {
 
 void FlowMeter::setCalibration(float pulsesPerLiter) {
     if (isfinite(pulsesPerLiter) && pulsesPerLiter > 0.0f) {
+        if (calibrationPpl_ > 0.0f && calibrationPpl_ != pulsesPerLiter) {
+            // Calibration changed under a running window: re-anchor so the
+            // in-flight 100 L window is not completed with a mix of old and
+            // new pulses/liter factors (a partial window is simply lost).
+            windowBasePulse_ = getPulseCount();
+            windowElapsedMs_ = 0;
+            avgFlowLpm_ = 0.0f;
+            windowDoneFlag_ = false;
+        }
         calibrationPpl_ = pulsesPerLiter;
     }
 }
@@ -137,10 +146,58 @@ void FlowMeter::cancelFlowCalibration() {
 
 void FlowMeter::update(uint32_t nowMs) {
     const uint32_t count = getPulseCount();
-    if (count != lastSeenCount_) {
+    const bool flowThisTick = (count != lastSeenCount_);
+    if (flowThisTick) {
         lastSeenCount_ = count;
         lastFlowActiveMs_ = nowMs;
     }
+
+    // 100-liter average flow-rate window (feature request), per design:
+    // the reported average is 100 L divided by the time the flow ACTUALLY
+    // took. The flow is considered STOPPED once FLOW_STOPPED_AFTER_MS
+    // (1 s) passes without an accepted pulse; while stopped, the window's
+    // time accumulator is frozen, so a stopped flow does not extend the
+    // window and does not lower the average (short gaps between pulses,
+    // < 1 s, still count as flow time). The rate is reported exactly when
+    // the 100th liter of the block is counted. Independent of the dose
+    // base; only main-loop math, wrapped-delta arithmetic (same overflow
+    // invariant as the rest of the volume code), no ISR work.
+    const bool flowRunning = (lastFlowActiveMs_ != 0) &&
+        ((uint32_t)(nowMs - lastFlowActiveMs_) < constants::FLOW_STOPPED_AFTER_MS);
+    if (flowRunning) {
+        // Only intervals while the flow is running count toward the
+        // window duration; the stopped flow froze the accumulator.
+        windowElapsedMs_ += nowMs - windowTickMs_;
+    }
+    windowTickMs_ = nowMs;
+    if (calibrationPpl_ > 0.0f) {
+        const float liters =
+            (float)(count - windowBasePulse_) / calibrationPpl_;
+        if (liters >= constants::FLOW_AVG_WINDOW_LITERS) {
+            // The completing tick had flow (the last liter just arrived),
+            // so its interval already landed in windowElapsedMs_;
+            // the clamp guards the degenerate zero-active-time case.
+            uint32_t elapsedMs = windowElapsedMs_;
+            if (elapsedMs < 1) {
+                elapsedMs = 1;
+            }
+            avgFlowLpm_ = constants::FLOW_AVG_WINDOW_LITERS * 60000.0f /
+                          (float)elapsedMs;
+            windowElapsedMs_ = 0;
+            windowDoneFlag_ = true;
+            // Advance the anchor by one full window. Rounding to whole
+            // pulses is < 0.5 pulse of residual (fraction of a ml at the
+            // default 1380 ppl) and is absorbed into the next window.
+            windowBasePulse_ += (uint32_t)(
+                constants::FLOW_AVG_WINDOW_LITERS * calibrationPpl_ + 0.5f);
+        }
+    }
+}
+
+bool FlowMeter::takeFlowWindowDone() {
+    const bool done = windowDoneFlag_;
+    windowDoneFlag_ = false;
+    return done;
 }
 
 bool FlowMeter::isFresh(uint32_t maxAgeMs) const {

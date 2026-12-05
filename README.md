@@ -1,7 +1,8 @@
 # KHCO3-Dosing Unit Firmware
 
 Firmware for an ESP32-C3 based water-tank KHCO3 dosing unit. It counts water
-flow, triggers up to 4 daily dosing times, doses a user-defined KHCO3 volume
+flow, reports the flow rate averaged over every 100 litres of measured
+flow (web Stats page + MQTT), triggers up to 4 daily dosing times, doses a user-defined KHCO3 volume
 with a stepper pump (NEMA 17), verifies KHCO3-line presence, provides a local
 web UI / captive portal for configuration and calibration, and can optionally
 report status over MQTT.
@@ -80,7 +81,8 @@ Base URL: the unit's LAN IP (STA) or `http://192.168.4.1` (AP).
 | `/config`      | Wi-Fi, web auth, schedule slots, motor speed, dose factor,   |
 |                | MQTT, NTP/timezone                                           |
 | `/calibration` | Flow-meter and pump calibration                              |
-| `/stats`       | Cumulative statistics (doses, water, KHCO3 volumes)           |
+| `/stats`       | Cumulative statistics (doses, water, KHCO3 volumes,          |
+|                | flow rate averaged over the last 100 litres)                 |
 | `/debug/log`   | Recent log entries (JSON)                                    |
 
 The full JSON API includes `GET /api/state`,
@@ -163,7 +165,34 @@ Messages are published with **QoS 1**, not retained.
 | ------------------- | ------------- | --------------------------------------------- |
 | `KHCO3_doser/status` | Unit state    | 30 s                                          |
 | `KHCO3_doser/alert`  | Alerts/faults | On event (queue of 8, oldest dropped if full) |
-| `KHCO3_doser/stats`  | Statistics    | 300 s                                         |
+| `KHCO3_doser/stats`  | Statistics    | 300 s, and immediately after each successful  |
+|                     |               | dose and each time another 100 litres is      |
+|                     |               | counted (`avg_flow_lpm_100L` field)           |
+
+### Flow rate over 100-litre windows
+
+The flow rate is measured in **litres per minute, averaged over every
+100 litres of measured flow** (rolling windows, independent of dosing:
+0-100 L, 100-200 L, and so on). When the 100th litre of a window is
+counted, the average for that window (`100 L / elapsed time`) is:
+
+- published immediately to `KHCO3_doser/stats` as the `avg_flow_lpm_100L`
+  field (QoS 1, not retained, like all stats), and
+- served by `GET /api/stats` and shown on the web **Stats page** (the page
+  polls every 3 s, so each new reading appears within a few seconds),
+- logged on the serial console
+  (`flow: 100 L window complete, avg X.l/min`).
+
+The window advances only while water flows, and its clock counts the time
+the flow *actually* took: the flow is considered fully stopped once a full
+second passes without a counted pulse, and while stopped the window timer
+is frozen (as soon as pulses flow again the timer resumes). A stop
+therefore does not extend the window or drag the average down; only the
+flow-active time between "window start" and the 100th liter counts.
+The state follows the same rule: as long as the system is counting (pulse
+within the last second) it reports `COUNTING`, and it falls back to
+`IDLE` the second after the flow stops. The last reading is kept in RAM:
+resets to 0 on reboot and when the flow calibration changes.
 
 ---
 

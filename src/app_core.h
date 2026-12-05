@@ -42,6 +42,10 @@ public:
         float waterLitersSinceDose = 0.0f;
         float waterMlSinceDose = 0.0f;
         bool flowFresh = false;
+        // Average flow (L/min) of the most recently completed 100-liter
+        // measured-flow window; refreshed each time another 100 liters are
+        // counted. 0.0 until the first window has completed.
+        float avgFlowLpm100L = 0.0f;
     };
 
     // Initializes ConfigStore, ClockManager, FlowMeter, StepperEngine,
